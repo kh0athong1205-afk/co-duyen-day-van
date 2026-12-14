@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>Góc ôn tập</title>
+<meta name="claude:search" content="Website ôn tập môn Ngữ văn cho học sinh lớp 6, 7, 8, 9 bằng tiếng Việt. Chọn khối lớp rồi dùng kho tài liệu (bài giảng, đề cương, video, phiếu bài tập), trắc nghiệm tự chấm điểm, flashcard và trò chơi ghép tác phẩm với tác giả. Nền giống trang vở ô li, có nội dung mẫu.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Mali:wght@500;600&display=swap">
+<style>
+/* Layout: trang vở ô li, lề đỏ bên trái, chọn lớp rồi chuyển bốn mục bằng thanh tab */
+:root {
+  --bg: #F6F8FC; --grid: #DCE5F4; --margin: #E5484D; --ink: #1B2B4B; --muted: #5B6B88;
+  --surface: #FFFFFF; --line: #C3D0E6; --accent: #2457D6; --accent-ink: #FFFFFF;
+  --good: #1F7A45; --good-bg: #E1F3E8; --bad: #B8323A; --bad-bg: #FBE6E7; --hi: #FFE59A;
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-hand: "Mali", "Be Vietnam Pro", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101726; --grid: #1A2540; --margin: #F0686C; --ink: #E7ECF7; --muted: #9AA8C4;
+    --surface: #18223A; --line: #2B3A5E; --accent: #8CAAFF; --accent-ink: #0F1730;
+    --good: #5FD08C; --good-bg: #173528; --bad: #FF8A8E; --bad-bg: #3A1D22; --hi: #4A3F14;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101726; --grid: #1A2540; --margin: #F0686C; --ink: #E7ECF7; --muted: #9AA8C4;
+  --surface: #18223A; --line: #2B3A5E; --accent: #8CAAFF; --accent-ink: #0F1730;
+  --good: #5FD08C; --good-bg: #173528; --bad: #FF8A8E; --bad-bg: #3A1D22; --hi: #4A3F14;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.page { max-width: 880px; margin: 0 auto; position: relative; min-width: 0; }
+.page::before { content: ""; position: absolute; left: -9px; top: 0; bottom: 0; width: 2px; background: var(--margin); opacity: .6; }
+h1 { font-size: clamp(2rem, 6vw, 2.9rem); line-height: 1.1; font-weight: 800; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+.sub { font-family: var(--font-hand); font-weight: 600; margin: 10px 0 0; font-size: 1.05rem; }
+.sub span { background: linear-gradient(transparent 55%, var(--hi) 55%); padding: 0 4px; }
+h2 { font-size: 1.35rem; margin: 0 0 4px; font-weight: 700; text-wrap: balance; }
+.lead { color: var(--muted); margin: 0 0 18px; max-width: 65ch; }
+.grades { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 22px; }
+.grades .lbl { font-family: var(--font-hand); font-weight: 600; margin-right: 4px; }
+.grades .chip { font-weight: 700; padding: 7px 16px; }
+.tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px; margin-block: 18px 26px; }
+.tab { flex: none; padding: 9px 15px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; font-size: .95rem; }
+.tab[aria-current="page"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.note { background: var(--hi); border-radius: 8px; padding: 10px 14px; font-size: .9rem; margin: 0 0 22px; max-width: 65ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+.search { flex: 1 1 220px; min-width: 0; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: .88rem; font-weight: 500; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.doc { background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.doc h3 { margin: 0; font-size: 1.02rem; line-height: 1.35; font-weight: 700; }
+.doc p { margin: 0; color: var(--muted); font-size: .9rem; flex: 1; }
+.meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+.pill { background: var(--hi); color: var(--ink); border-radius: 6px; padding: 1px 8px; font-weight: 600; }
+.btn { display: inline-block; padding: 9px 16px; border-radius: 8px; border: 1.5px solid var(--accent); background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; font-size: .92rem; text-decoration: none; cursor: pointer; text-align: center; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn[disabled], .btn.off { opacity: .45; cursor: not-allowed; }
+.empty { color: var(--muted); padding: 24px 0; }
+.card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 20px; }
+.progress { height: 8px; background: var(--grid); border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
+.progress i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+.qtext { font-size: 1.15rem; font-weight: 600; margin: 0 0 14px; }
+.opts { display: grid; gap: 10px; }
+.opt { text-align: left; padding: 12px 14px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
+.opt:hover:not([disabled]) { border-color: var(--accent); }
+.opt.right { background: var(--good-bg); border-color: var(--good); color: var(--ink); }
+.opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--ink); }
+.explain { margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--bg); border-left: 4px solid var(--accent); font-size: .95rem; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+.score { font-size: 2.4rem; font-weight: 800; margin: 0; }
+.fc { width: 100%; min-height: 220px; perspective: 900px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; }
+.fc-in { position: relative; min-height: 220px; transition: transform .45s; transform-style: preserve-3d; }
+.fc.flip .fc-in { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); text-align: center; font-size: 1.25rem; font-weight: 600; }
+.face small { font-family: var(--font-hand); font-weight: 500; font-size: .85rem; color: var(--muted); }
+.face.back { transform: rotateY(180deg); background: var(--hi); border-color: var(--hi); }
+.stat { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.col { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.m { padding: 12px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: .92rem; text-align: left; cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+.m.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.m.done { background: var(--good-bg); border-color: var(--good); cursor: default; }
+.m.bad { background: var(--bad-bg); border-color: var(--bad); }
+[hidden] { display: none !important; }
+@media (max-width: 520px) { .match { gap: 8px; } .m { padding: 10px; font-size: .86rem; } }
+@media (prefers-reduced-motion: reduce) { .fc-in, .progress i { transition: none; } }
+</style>
+
+<div class="page">
+  <header>
+    <h1 id="siteName">Góc ôn tập</h1>
+    <p class="sub"><span id="siteSub">Ngữ văn THCS</span></p>
+  </header>
+
+  <div class="grades" id="grades" role="group" aria-label="Chọn khối lớp"></div>
+
+  <nav class="tabs" aria-label="Các mục">
+    <a class="tab" href="#tai-lieu">Tài liệu</a>
+    <a class="tab" href="#trac-nghiem">Trắc nghiệm</a>
+    <a class="tab" href="#flashcard">Flashcard</a>
+    <a class="tab" href="#ghep-cap">Ghép cặp</a>
+  </nav>
+
+  <section id="p-tai-lieu">
+    <h2>Kho tài liệu</h2>
+    <p class="lead">Bài giảng, đề cương, video và phiếu bài tập. Bấm “Mở” để xem hoặc tải về.</p>
+    <p class="note">Đây là nội dung mẫu. Các tài liệu chưa có đường dẫn thật, thầy/cô sẽ thêm link của mình vào.</p>
+    <div class="bar">
+      <input class="search" id="search" type="search" placeholder="Tìm tài liệu…" aria-label="Tìm tài liệu">
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="docs" id="docs"></div>
+    <p class="empty" id="noDocs" hidden>Không tìm thấy tài liệu phù hợp.</p>
+  </section>
+
+  <section id="p-trac-nghiem" hidden>
+    <h2>Bài trắc nghiệm</h2>
+    <p class="lead">Chọn một đáp án, em sẽ biết đúng hay sai ngay và đọc được lời giải thích.</p>
+    <div class="card" id="quiz"></div>
+  </section>
+
+  <section id="p-flashcard" hidden>
+    <h2>Thẻ ghi nhớ</h2>
+    <p class="lead">Đọc mặt trước, tự trả lời rồi bấm vào thẻ để lật.</p>
+    <p class="stat" id="fcStat"></p>
+    <button class="fc" id="fc" aria-label="Lật thẻ"><div class="fc-in"><div class="face front"><small>Câu hỏi</small><span id="fcFront"></span></div><div class="face back"><small>Đáp án</small><span id="fcBack"></span></div></div></button>
+    <div class="row">
+      <button class="btn ghost" id="fcPrev">Thẻ trước</button>
+      <button class="btn ghost" id="fcNext">Thẻ sau</button>
+      <button class="btn ghost" id="fcKnown">Đánh dấu đã nhớ</button>
+      <button class="btn ghost" id="fcShuffle">Xáo trộn</button>
+    </div>
+  </section>
+
+  <section id="p-ghep-cap" hidden>
+    <h2>Ghép cặp</h2>
+    <p class="lead">Chọn một ô bên trái rồi chọn ô bên phải có nghĩa tương ứng. Ghép đúng hết với ít lần sai nhất.</p>
+    <p class="stat" id="mStat"></p>
+    <div class="match" id="match"></div>
+    <div class="row"><button class="btn ghost" id="mReset">Chơi lại</button></div>
+  </section>
+</div>
+
+<script>
+/* ===== DỮ LIỆU: thầy/cô sửa phần này để thay nội dung ===== */
+var D = {
+  site: { name: "Góc ôn tập", sub: "Ngữ văn THCS" },
+  grades: {
+    "6": {
+      docs: [
+        { title: "Thánh Gióng", type: "Bài giảng", group: "Truyện dân gian", desc: "Đọc hiểu truyền thuyết: cốt truyện, nhân vật và ý nghĩa hình tượng Thánh Gióng.", url: "" },
+        { title: "Video: Bài học đường đời đầu tiên", type: "Video", group: "Truyện", desc: "Phân tích nhân vật Dế Mèn trích từ Dế Mèn phiêu lưu ký.", url: "" },
+        { title: "Phiếu bài tập: Biện pháp tu từ", type: "Bài tập", group: "Tiếng Việt", desc: "Nhận biết và viết câu có so sánh, nhân hóa, ẩn dụ.", url: "" },
+        { title: "Đề cương ôn tập giữa kỳ I", type: "Đề cương", group: "Ôn thi", desc: "Tóm tắt kiến thức trọng tâm và dạng đề thường gặp.", url: "" }
+      ],
+      quiz: [
+        { q: "Thánh Gióng thuộc thể loại nào?", o: ["Truyện cổ tích", "Truyền thuyết", "Truyện ngụ ngôn", "Truyện cười"], a: 1, e: "Thánh Gióng là truyền thuyết: kể về nhân vật gắn với sự kiện lịch sử và có nhiều yếu tố kì ảo." },
+        { q: "Ai là tác giả của Dế Mèn phiêu lưu ký?", o: ["Nam Cao", "Tô Hoài", "Kim Lân", "Nguyên Hồng"], a: 1, e: "Dế Mèn phiêu lưu ký là tác phẩm nổi tiếng của nhà văn Tô Hoài." },
+        { q: "Câu “Trẻ em như búp trên cành” sử dụng biện pháp tu từ nào?", o: ["Nhân hóa", "So sánh", "Ẩn dụ", "Điệp ngữ"], a: 1, e: "Có từ so sánh “như” đối chiếu trẻ em với búp trên cành." },
+        { q: "Từ nào sau đây là từ láy?", o: ["Xinh đẹp", "Lấp lánh", "Bạn bè", "Nhà cửa"], a: 1, e: "“Lấp lánh” có sự hòa phối âm thanh giữa các tiếng (láy âm đầu). Các từ còn lại là từ ghép." },
+        { q: "Câu “Chị gió hát ru bé ngủ” sử dụng biện pháp tu từ nào?", o: ["So sánh", "Nhân hóa", "Ẩn dụ", "Hoán dụ"], a: 1, e: "Gió được gọi là “chị” và có hoạt động “hát ru” như con người nên đây là nhân hóa." }
+      ],
+      cards: [
+        { f: "Truyền thuyết là gì?", b: "Truyện dân gian kể về nhân vật, sự kiện lịch sử, thường có yếu tố kì ảo." },
+        { f: "Từ láy là gì?", b: "Từ có sự hòa phối âm thanh giữa các tiếng (láy âm, láy vần hoặc cả hai)." },
+        { f: "So sánh là gì?", b: "Đối chiếu sự vật này với sự vật khác có nét tương đồng để tăng sức gợi hình, gợi cảm." },
+        { f: "Ẩn dụ là gì?", b: "Gọi tên sự vật, hiện tượng này bằng tên sự vật, hiện tượng khác có nét tương đồng." },
+        { f: "Nhân hóa là gì?", b: "Dùng từ ngữ chỉ hoạt động, tính cách của con người để miêu tả vật." },
+        { f: "Ai viết Dế Mèn phiêu lưu ký?", b: "Tô Hoài." }
+      ],
+      pairs: [
+        ["Dế Mèn phiêu lưu ký", "Tô Hoài"],
+        ["Truyền thuyết", "Truyện dân gian có yếu tố kì ảo, liên quan lịch sử"],
+        ["So sánh", "Đối chiếu hai sự vật có nét giống nhau"],
+        ["Ẩn dụ", "Gọi sự vật này bằng tên sự vật khác có nét tương đồng"],
+        ["Nhân hóa", "Gán hoạt động, tính cách của người cho vật"]
+      ]
+    },
+    "7": {
+      docs: [
+        { title: "Thơ Đường luật: Qua Đèo Ngang, Bánh trôi nước", type: "Bài giảng", group: "Thơ", desc: "Đặc điểm thể thơ, nội dung và nghệ thuật của hai bài thơ.", url: "" },
+        { title: "Video: Tóm tắt Sống chết mặc bay", type: "Video", group: "Truyện", desc: "Tóm tắt cốt truyện và nhận xét hai cảnh đối lập trong truyện.", url: "" },
+        { title: "Phiếu bài tập: Tục ngữ", type: "Bài tập", group: "Văn học dân gian", desc: "Giải thích nghĩa và bài học rút ra từ các câu tục ngữ.", url: "" },
+        { title: "Đề cương ôn tập giữa kỳ I", type: "Đề cương", group: "Ôn thi", desc: "Kiến thức đọc hiểu, tiếng Việt và gợi ý phần viết.", url: "" }
+      ],
+      quiz: [
+        { q: "Ai là tác giả của bài thơ Bánh trôi nước?", o: ["Bà Huyện Thanh Quan", "Hồ Xuân Hương", "Nguyễn Khuyến", "Xuân Quỳnh"], a: 1, e: "Bánh trôi nước là bài thơ nổi tiếng của nữ sĩ Hồ Xuân Hương." },
+        { q: "Bài thơ Qua Đèo Ngang được viết theo thể thơ nào?", o: ["Lục bát", "Song thất lục bát", "Thất ngôn bát cú Đường luật", "Tự do"], a: 2, e: "Qua Đèo Ngang gồm 8 câu, mỗi câu 7 chữ: thể thất ngôn bát cú Đường luật." },
+        { q: "Bài thơ Nam quốc sơn hà được viết theo thể thơ nào?", o: ["Thất ngôn tứ tuyệt", "Ngũ ngôn", "Lục bát", "Thất ngôn bát cú"], a: 0, e: "Nam quốc sơn hà gồm 4 câu, mỗi câu 7 chữ: thể thất ngôn tứ tuyệt." },
+        { q: "Tục ngữ là gì?", o: ["Bài hát ru của dân gian", "Câu nói ngắn gọn, ổn định, đúc kết kinh nghiệm của nhân dân", "Truyện kể về các vị thần", "Bài thơ nhiều khổ"], a: 1, e: "Tục ngữ là những câu nói dân gian ngắn gọn, ổn định, thường có vần, đúc kết kinh nghiệm." },
+        { q: "Ai là tác giả của truyện ngắn Sống chết mặc bay?", o: ["Nam Cao", "Ngô Tất Tố", "Phạm Duy Tốn", "Khánh Hoài"], a: 2, e: "Sống chết mặc bay là truyện ngắn của Phạm Duy Tốn." }
+      ],
+      cards: [
+        { f: "Thất ngôn bát cú Đường luật có đặc điểm gì?", b: "Mỗi bài 8 câu, mỗi câu 7 chữ." },
+        { f: "Thất ngôn tứ tuyệt có đặc điểm gì?", b: "Mỗi bài 4 câu, mỗi câu 7 chữ." },
+        { f: "Điệp ngữ là gì?", b: "Lặp lại từ hoặc cụm từ để nhấn mạnh, tạo nhịp điệu." },
+        { f: "Từ Hán Việt là gì?", b: "Từ mượn gốc Hán, được đọc theo cách phát âm của người Việt." },
+        { f: "Nam quốc sơn hà thường được gọi là gì?", b: "Bản tuyên ngôn độc lập đầu tiên của nước ta." },
+        { f: "Ai viết Tiếng gà trưa?", b: "Xuân Quỳnh." }
+      ],
+      pairs: [
+        ["Bánh trôi nước", "Hồ Xuân Hương"],
+        ["Qua Đèo Ngang", "Bà Huyện Thanh Quan"],
+        ["Sống chết mặc bay", "Phạm Duy Tốn"],
+        ["Tiếng gà trưa", "Xuân Quỳnh"],
+        ["Cuộc chia tay của những con búp bê", "Khánh Hoài"]
+      ]
+    },
+    "8": {
+      docs: [
+        { title: "Lão Hạc", type: "Bài giảng", group: "Truyện", desc: "Phân tích nhân vật Lão Hạc và giá trị nhân đạo của truyện Nam Cao.", url: "" },
+        { title: "Video: Tức nước vỡ bờ", type: "Video", group: "Truyện", desc: "Đoạn trích Tắt đèn: sức mạnh phản kháng của chị Dậu.", url: "" },
+        { title: "Phiếu bài tập: Từ tượng hình, từ tượng thanh", type: "Bài tập", group: "Tiếng Việt", desc: "Nhận biết, phân tích tác dụng và đặt câu.", url: "" },
+        { title: "Đề cương ôn tập giữa kỳ I", type: "Đề cương", group: "Ôn thi", desc: "Kiến thức đọc hiểu, tiếng Việt và dạng bài viết.", url: "" }
+      ],
+      quiz: [
+        { q: "Ai là tác giả của truyện ngắn Lão Hạc?", o: ["Nam Cao", "Ngô Tất Tố", "Thanh Tịnh", "Nguyên Hồng"], a: 0, e: "Lão Hạc là truyện ngắn nổi tiếng của nhà văn Nam Cao." },
+        { q: "Ai là tác giả của Chiếu dời đô?", o: ["Trần Quốc Tuấn", "Nguyễn Trãi", "Lý Công Uẩn", "Lê Lợi"], a: 2, e: "Chiếu dời đô do Lý Công Uẩn (Lý Thái Tổ) viết, nói việc dời đô từ Hoa Lư ra Đại La." },
+        { q: "Đoạn trích Tức nước vỡ bờ trích từ tác phẩm nào?", o: ["Tắt đèn", "Lão Hạc", "Tôi đi học", "Chí Phèo"], a: 0, e: "Tức nước vỡ bờ trích từ tiểu thuyết Tắt đèn của Ngô Tất Tố." },
+        { q: "Ai là tác giả của truyện ngắn Tôi đi học?", o: ["Thanh Tịnh", "Nam Cao", "Kim Lân", "Tô Hoài"], a: 0, e: "Tôi đi học là truyện ngắn của Thanh Tịnh, kể về kỉ niệm buổi tựu trường đầu tiên." },
+        { q: "Ai là tác giả của Hịch tướng sĩ?", o: ["Lý Thường Kiệt", "Trần Quốc Tuấn", "Nguyễn Trãi", "Phan Bội Châu"], a: 1, e: "Hịch tướng sĩ do Trần Quốc Tuấn (Trần Hưng Đạo) viết để khích lệ tướng sĩ chống quân Mông – Nguyên." }
+      ],
+      cards: [
+        { f: "Trường từ vựng là gì?", b: "Tập hợp những từ có ít nhất một nét chung về nghĩa." },
+        { f: "Từ tượng hình là gì?", b: "Từ gợi tả hình ảnh, dáng vẻ, trạng thái của sự vật." },
+        { f: "Từ tượng thanh là gì?", b: "Từ mô phỏng âm thanh của tự nhiên, con người." },
+        { f: "Chiếu là thể văn gì?", b: "Thể văn do vua ban để ban bố mệnh lệnh." },
+        { f: "Hịch là thể văn gì?", b: "Thể văn cổ do vua chúa hoặc tướng soái viết để kêu gọi, cổ động." },
+        { f: "Tôi đi học kể về điều gì?", b: "Kỉ niệm buổi tựu trường đầu tiên của nhân vật “tôi”." }
+      ],
+      pairs: [
+        ["Lão Hạc", "Nam Cao"],
+        ["Tôi đi học", "Thanh Tịnh"],
+        ["Tắt đèn", "Ngô Tất Tố"],
+        ["Chiếu dời đô", "Lý Công Uẩn"],
+        ["Hịch tướng sĩ", "Trần Quốc Tuấn"]
+      ]
+    },
+    "9": {
+      docs: [
+        { title: "Đồng chí – Chính Hữu", type: "Bài giảng", group: "Thơ", desc: "Tình đồng chí của người lính và những hình ảnh đặc sắc.", url: "" },
+        { title: "Video: Làng – nhân vật ông Hai", type: "Video", group: "Truyện", desc: "Diễn biến tâm trạng ông Hai khi nghe tin làng theo giặc.", url: "" },
+        { title: "Phiếu bài tập: Khởi ngữ, thành phần biệt lập", type: "Bài tập", group: "Tiếng Việt", desc: "Nhận biết và sử dụng các thành phần câu.", url: "" },
+        { title: "Đề cương ôn thi vào lớp 10", type: "Đề cương", group: "Ôn thi", desc: "Hệ thống tác phẩm, kiến thức tiếng Việt và cách làm bài nghị luận.", url: "" }
+      ],
+      quiz: [
+        { q: "Ai là tác giả của bài thơ Đồng chí?", o: ["Phạm Tiến Duật", "Chính Hữu", "Huy Cận", "Hữu Thỉnh"], a: 1, e: "Đồng chí là bài thơ của Chính Hữu, viết năm 1948." },
+        { q: "Truyện Kiều của Nguyễn Du được viết bằng thể thơ nào?", o: ["Thất ngôn bát cú", "Song thất lục bát", "Lục bát", "Tự do"], a: 2, e: "Truyện Kiều gồm 3254 câu thơ lục bát." },
+        { q: "Ai là tác giả của truyện ngắn Lặng lẽ Sa Pa?", o: ["Nguyễn Thành Long", "Kim Lân", "Nguyễn Quang Sáng", "Nam Cao"], a: 0, e: "Lặng lẽ Sa Pa là truyện ngắn của Nguyễn Thành Long." },
+        { q: "Ai là tác giả của truyện ngắn Chiếc lược ngà?", o: ["Kim Lân", "Nguyễn Thành Long", "Nguyễn Quang Sáng", "Tô Hoài"], a: 2, e: "Chiếc lược ngà là truyện ngắn của Nguyễn Quang Sáng, kể về tình cha con ông Sáu và bé Thu." },
+        { q: "Nhân vật ông Hai xuất hiện trong tác phẩm nào?", o: ["Làng", "Lão Hạc", "Lặng lẽ Sa Pa", "Chiếc lược ngà"], a: 0, e: "Ông Hai là nhân vật chính trong truyện ngắn Làng của Kim Lân." }
+      ],
+      cards: [
+        { f: "Đồng chí được viết trong hoàn cảnh nào?", b: "Năm 1948, sau chiến dịch Việt Bắc thu đông 1947." },
+        { f: "Truyện Kiều có bao nhiêu câu thơ?", b: "3254 câu thơ lục bát." },
+        { f: "Khởi ngữ là gì?", b: "Thành phần câu nêu đề tài được nói đến trong câu." },
+        { f: "Ai viết Bài thơ về tiểu đội xe không kính?", b: "Phạm Tiến Duật." },
+        { f: "Nhân vật chính của truyện Làng là ai?", b: "Ông Hai." },
+        { f: "Ai viết Đoàn thuyền đánh cá?", b: "Huy Cận." }
+      ],
+      pairs: [
+        ["Đồng chí", "Chính Hữu"],
+        ["Lặng lẽ Sa Pa", "Nguyễn Thành Long"],
+        ["Làng", "Kim Lân"],
+        ["Đoàn thuyền đánh cá", "Huy Cận"],
+        ["Chiếc lược ngà", "Nguyễn Quang Sáng"]
+      ]
+    }
+  }
+};
+
+/* ===== MÃ TRANG ===== */
+var $ = function (s) { return document.querySelector(s); };
+function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+var GRADES = Object.keys(D.grades);
+var G = GRADES[0];
+function cur() { return D.grades[G]; }
+
+$('#siteName').textContent = D.site.name;
+$('#siteSub').textContent = D.site.sub;
+
+/* Điều hướng bằng hash */
+var TABS = ['tai-lieu', 'trac-nghiem', 'flashcard', 'ghep-cap'];
+function route() {
+  var h = (location.hash || '').replace('#', '');
+  if (TABS.indexOf(h) < 0) h = TABS[0];
+  TABS.forEach(function (t) { $('#p-' + t).hidden = t !== h; });
+  document.querySelectorAll('.tab').forEach(function (a) {
+    if (a.getAttribute('href') === '#' + h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('hashchange', route);
+route();
+
+/* Chọn khối lớp */
+function drawGrades() {
+  var box = $('#grades'); box.replaceChildren();
+  box.appendChild(el('span', 'lbl', 'Em học lớp:'));
+  GRADES.forEach(function (g) {
+    var b = el('button', 'chip', 'Lớp ' + g); b.type = 'button'; b.setAttribute('aria-pressed', String(g === G));
+    b.addEventListener('click', function () { G = g; drawGrades(); resetAll(); });
+    box.appendChild(b);
+  });
+}
+
+/* Tài liệu */
+var filter = 'Tất cả';
+function typesOf() { var t = ['Tất cả']; cur().docs.forEach(function (d) { if (t.indexOf(d.type) < 0) t.push(d.type); }); return t; }
+function drawDocs() {
+  var q = $('#search').value.trim().toLowerCase();
+  var box = $('#docs'); box.replaceChildren();
+  var n = 0;
+  cur().docs.forEach(function (d) {
+    if (filter !== 'Tất cả' && d.type !== filter) return;
+    if (q && (d.title + ' ' + d.desc + ' ' + d.group).toLowerCase().indexOf(q) < 0) return;
+    n++;
+    var c = el('article', 'doc');
+    var m = el('div', 'meta'); m.appendChild(el('span', 'pill', d.type)); m.appendChild(el('span', null, d.group));
+    c.appendChild(m); c.appendChild(el('h3', null, d.title)); c.appendChild(el('p', null, d.desc));
+    var b = el('a', 'btn' + (d.url ? '' : ' off'), d.url ? 'Mở' : 'Chưa có đường dẫn');
+    if (d.url) { b.href = d.url; b.target = '_blank'; b.rel = 'noopener'; } else { b.setAttribute('aria-disabled', 'true'); }
+    c.appendChild(b); box.appendChild(c);
+  });
+  $('#noDocs').hidden = n > 0;
+}
+function drawChips() {
+  var box = $('#chips'); box.replaceChildren();
+  typesOf().forEach(function (t) {
+    var b = el('button', 'chip', t); b.type = 'button'; b.setAttribute('aria-pressed', String(t === filter));
+    b.addEventListener('click', function () { filter = t; drawChips(); drawDocs(); });
+    box.appendChild(b);
+  });
+}
+$('#search').addEventListener('input', drawDocs);
+
+/* Trắc nghiệm */
+var Q = { i: 0, score: 0, done: false };
+function drawQuiz() {
+  var root = $('#quiz'); root.replaceChildren();
+  var list = cur().quiz, total = list.length;
+  var bar = el('div', 'progress'); var fill = el('i'); fill.style.width = (Q.i / total * 100) + '%'; bar.appendChild(fill); root.appendChild(bar);
+  if (Q.i >= total) {
+    root.appendChild(el('p', 'stat', 'Kết quả của em'));
+    root.appendChild(el('p', 'score', Q.score + '/' + total));
+    var pct = Q.score / total;
+    root.appendChild(el('p', null, pct === 1 ? 'Tuyệt vời, em làm đúng tất cả!' : pct >= 0.5 ? 'Khá tốt. Em xem lại các câu sai rồi làm lại nhé.' : 'Em cần ôn thêm. Hãy đọc lại bài giảng rồi thử lần nữa.'));
+    var r = el('div', 'row'); var b = el('button', 'btn', 'Làm lại'); b.type = 'button';
+    b.addEventListener('click', function () { Q = { i: 0, score: 0, done: false }; drawQuiz(); });
+    r.appendChild(b); root.appendChild(r); return;
+  }
+  var item = list[Q.i];
+  root.appendChild(el('p', 'stat', 'Câu ' + (Q.i + 1) + ' / ' + total));
+  root.appendChild(el('p', 'qtext', item.q));
+  var opts = el('div', 'opts'); var btns = [];
+  var expl = el('p', 'explain'); expl.hidden = true;
+  var next = el('button', 'btn', Q.i === total - 1 ? 'Xem kết quả' : 'Câu tiếp theo'); next.type = 'button'; next.hidden = true;
+  item.o.forEach(function (t, k) {
+    var b = el('button', 'opt', t); b.type = 'button'; btns.push(b);
+    b.addEventListener('click', function () {
+      if (Q.done) return; Q.done = true;
+      btns.forEach(function (x) { x.disabled = true; });
+      btns[item.a].classList.add('right');
+      if (k === item.a) { Q.score++; expl.textContent = 'Đúng rồi! ' + item.e; } else { b.classList.add('wrong'); expl.textContent = 'Chưa đúng. ' + item.e; }
+      expl.hidden = false; next.hidden = false; next.focus();
+    });
+    opts.appendChild(b);
+  });
+  next.addEventListener('click', function () { Q.i++; Q.done = false; drawQuiz(); });
+  root.appendChild(opts); root.appendChild(expl);
+  var r2 = el('div', 'row'); r2.appendChild(next); root.appendChild(r2);
+}
+
+/* Flashcard */
+var F = { order: [], pos: 0, known: {} };
+function resetFc() { F = { order: cur().cards.map(function (_, i) { return i; }), pos: 0, known: {} }; drawFc(); }
+function drawFc() {
+  var idx = F.order[F.pos], c = cur().cards[idx];
+  $('#fcFront').textContent = c.f; $('#fcBack').textContent = c.b;
+  $('#fc').classList.remove('flip');
+  var cnt = Object.keys(F.known).length;
+  $('#fcStat').textContent = 'Thẻ ' + (F.pos + 1) + ' / ' + F.order.length + ' · Đã nhớ ' + cnt;
+  $('#fcKnown').textContent = F.known[idx] ? 'Bỏ đánh dấu đã nhớ' : 'Đánh dấu đã nhớ';
+}
+$('#fc').addEventListener('click', function () { this.classList.toggle('flip'); });
+$('#fcNext').addEventListener('click', function () { F.pos = (F.pos + 1) % F.order.length; drawFc(); });
+$('#fcPrev').addEventListener('click', function () { F.pos = (F.pos - 1 + F.order.length) % F.order.length; drawFc(); });
+$('#fcShuffle').addEventListener('click', function () { F.order = shuffle(F.order); F.pos = 0; drawFc(); });
+$('#fcKnown').addEventListener('click', function () { var idx = F.order[F.pos]; if (F.known[idx]) delete F.known[idx]; else F.known[idx] = true; drawFc(); });
+
+/* Ghép cặp */
+var M = null;
+function startMatch() {
+  var p = cur().pairs;
+  M = { left: p.map(function (x, i) { return { t: x[0], id: i }; }), right: shuffle(p.map(function (x, i) { return { t: x[1], id: i }; })), selL: null, selR: null, done: {}, tries: 0, busy: false };
+  drawMatch();
+}
+function drawMatch() {
+  var box = $('#match'); box.replaceChildren();
+  var cl = el('div', 'col'), cr = el('div', 'col');
+  function mk(item, side) {
+    var b = el('button', 'm', item.t); b.type = 'button';
+    if (M.done[item.id]) { b.classList.add('done'); b.disabled = true; }
+    else if ((side === 'L' ? M.selL : M.selR) === item.id) b.classList.add('sel');
+    b.addEventListener('click', function () { pick(item.id, side); });
+    return b;
+  }
+  M.left.forEach(function (it) { cl.appendChild(mk(it, 'L')); });
+  M.right.forEach(function (it) { cr.appendChild(mk(it, 'R')); });
+  box.appendChild(cl); box.appendChild(cr);
+  var n = Object.keys(M.done).length;
+  $('#mStat').textContent = n === M.left.length ? 'Hoàn thành! Em ghép đúng cả ' + n + ' cặp với ' + M.tries + ' lần ghép sai.' : 'Đã ghép ' + n + ' / ' + M.left.length + ' cặp · Ghép sai ' + M.tries + ' lần';
+}
+function pick(id, side) {
+  if (M.busy) return;
+  if (side === 'L') M.selL = id; else M.selR = id;
+  if (M.selL === null || M.selR === null) { drawMatch(); return; }
+  if (M.selL === M.selR) { M.done[id] = true; M.selL = null; M.selR = null; drawMatch(); return; }
+  M.tries++; M.busy = true;
+  drawMatch();
+  document.querySelectorAll('.m.sel').forEach(function (b) { b.classList.add('bad'); });
+  setTimeout(function () { M.selL = null; M.selR = null; M.busy = false; drawMatch(); }, 600);
+}
+$('#mReset').addEventListener('click', startMatch);
+
+/* Khởi tạo lại mọi mục khi đổi lớp */
+function resetAll() {
+  filter = 'Tất cả'; $('#search').value = '';
+  drawChips(); drawDocs();
+  Q = { i: 0, score: 0, done: false }; drawQuiz();
+  resetFc();
+  startMatch();
+}
+drawGrades();
+resetAll();
+</script>
+
+</html>
