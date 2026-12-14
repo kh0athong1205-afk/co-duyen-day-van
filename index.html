@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>body{margin:0}</style>
 <title>Góc ôn tập</title>
-<meta name="claude:search" content="Website ôn tập môn Ngữ văn cho học sinh lớp 6, 7, 8, 9 bằng tiếng Việt. Chọn khối lớp rồi dùng kho tài liệu (bài giảng, đề cương, video, phiếu bài tập), trắc nghiệm tự chấm điểm, flashcard và trò chơi ghép tác phẩm với tác giả. Nền giống trang vở ô li, có nội dung mẫu.">
+<meta name="claude:search" content="Website ôn tập môn Ngữ văn cho học sinh lớp 6, 7, 8, 9 bằng tiếng Việt. Chọn khối lớp rồi dùng kho tài liệu (bài giảng, đề cương, video, phiếu bài tập), trắc nghiệm tự chấm điểm, flashcard và trò chơi ghép tác phẩm với tác giả. Có thêm mục công cụ cho giáo viên (ra đề, luyện chữ, ô chữ, sơ đồ tư duy). Nền giống trang vở ô li, có nội dung mẫu.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Mali:wght@500;600&display=swap">
 <style>
@@ -71,6 +71,9 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .btn.ghost { background: transparent; color: var(--accent); }
 .btn[disabled], .btn.off { opacity: .45; cursor: not-allowed; }
 .empty { color: var(--muted); padding: 24px 0; }
+.grp { font-size: 1.05rem; font-weight: 700; margin: 26px 0 12px; }
+.grp:first-child { margin-top: 0; }
+.doc p.tip { color: var(--ink); font-size: .88rem; flex: 0 1 auto; }
 .card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 20px; }
 .progress { height: 8px; background: var(--grid); border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
 .progress i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
@@ -114,6 +117,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
     <a class="tab" href="#trac-nghiem">Trắc nghiệm</a>
     <a class="tab" href="#flashcard">Flashcard</a>
     <a class="tab" href="#ghep-cap">Ghép cặp</a>
+    <a class="tab" href="#cong-cu">Dành cho thầy cô</a>
   </nav>
 
   <section id="p-tai-lieu">
@@ -154,12 +158,31 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
     <div class="match" id="match"></div>
     <div class="row"><button class="btn ghost" id="mReset">Chơi lại</button></div>
   </section>
+
+  <section id="p-cong-cu" hidden>
+    <h2>Dành cho thầy cô</h2>
+    <p class="lead">Các công cụ miễn phí giúp ra đề, làm phiếu học tập, ôn tập và luyện chữ cho học sinh lớp 6 đến 9.</p>
+    <p class="note">Công cụ do trang hoclieu.app cung cấp, bấm “Mở công cụ” để dùng ở tab mới. Theo mô tả của trang, các công cụ này không cần đăng nhập.</p>
+    <div id="tools"></div>
+  </section>
 </div>
 
 <script>
 /* ===== DỮ LIỆU: thầy/cô sửa phần này để thay nội dung ===== */
 var D = {
   site: { name: "Góc ôn tập", sub: "Ngữ văn THCS" },
+  tools: [
+    { group: "Ra đề và chấm bài", title: "Trộn đề trắc nghiệm", desc: "Tạo nhiều mã đề từ cùng một bộ câu hỏi bằng cách xáo trộn câu và đáp án.", use: "Làm đề kiểm tra 15 phút phần đọc hiểu và tiếng Việt, mỗi bàn một mã đề.", url: "https://hoclieu.app/tron-de-trac-nghiem" },
+    { group: "Ra đề và chấm bài", title: "Bảng ma trận đề kiểm tra", desc: "Nhập chủ đề và số câu theo từng mức độ, công cụ tự tính tỉ lệ.", use: "Lập ma trận cho đề giữa kỳ, cuối kỳ gồm đọc hiểu, tiếng Việt và viết.", url: "https://hoclieu.app/ma-tran-de-kiem-tra" },
+    { group: "Ra đề và chấm bài", title: "Phiếu trả lời trắc nghiệm", desc: "Phiếu tô đáp án kèm tờ chấm và bảng đáp án.", use: "In phiếu cho bài kiểm tra trắc nghiệm để chấm nhanh.", url: "https://hoclieu.app/phieu-tra-loi-trac-nghiem" },
+    { group: "Ra đề và chấm bài", title: "Tính điểm trắc nghiệm", desc: "Quy đổi số câu đúng sang thang điểm 10, có bảng quy đổi để in.", use: "Đổi điểm nhanh cho phần trắc nghiệm trong đề kết hợp tự luận.", url: "https://hoclieu.app/tinh-diem-trac-nghiem" },
+    { group: "Ra đề và chấm bài", title: "Giấy làm bài kiểm tra", desc: "Giấy thi có sẵn tên, môn, lớp, khung điểm và lời phê.", use: "In giấy cho bài viết văn trên lớp.", url: "https://hoclieu.app/giay-lam-bai-kiem-tra" },
+    { group: "Dạy học trên lớp", title: "Phiếu học tập khung trống", desc: "Khung nhiều cột, KWL, sơ đồ tư duy và sơ đồ Venn để in cho học sinh điền.", use: "Lập sơ đồ tư duy cho một tác phẩm, hoặc so sánh hai nhân vật bằng sơ đồ Venn.", url: "https://hoclieu.app/phieu-hoc-tap-khung-trong" },
+    { group: "Dạy học trên lớp", title: "Ô chữ có từ khoá hàng dọc", desc: "Nhập từ và gợi ý, công cụ tạo ô chữ kèm đáp án.", use: "Ôn tác giả, tác phẩm, nhân vật: mỗi hàng ngang là một câu hỏi, từ khoá hàng dọc là đáp án cuối.", url: "https://hoclieu.app/o-chu-tu-khoa-hang-doc" },
+    { group: "Dạy học trên lớp", title: "Trục thời gian", desc: "Tạo trục năm và sự kiện, có bản trống cho học sinh tự điền.", use: "Vẽ dòng thời gian các giai đoạn văn học hoặc cuộc đời một tác giả.", url: "https://hoclieu.app/truc-thoi-gian" },
+    { group: "Dạy học trên lớp", title: "Chia nhóm và quay tên", desc: "Chia nhóm ngẫu nhiên, quay tên học sinh, lưu danh sách trên máy.", use: "Chia nhóm thảo luận về một văn bản, gọi học sinh phát biểu ngẫu nhiên.", url: "https://hoclieu.app/chia-nhom" },
+    { group: "Luyện chữ", title: "Luyện chữ đẹp cấp 2", desc: "Phiếu luyện chữ trên giấy ô li cho học sinh THCS, chọn kiểu chữ, độ nghiêng và nội dung.", use: "Gõ câu tục ngữ, ca dao hoặc đoạn văn đang học vào phiếu để học sinh vừa luyện chữ vừa nhớ bài.", url: "https://hoclieu.app/luyen-chu-dep-cap-2" }
+  ],
   grades: {
     "6": {
       docs: [
@@ -297,7 +320,7 @@ $('#siteName').textContent = D.site.name;
 $('#siteSub').textContent = D.site.sub;
 
 /* Điều hướng bằng hash */
-var TABS = ['tai-lieu', 'trac-nghiem', 'flashcard', 'ghep-cap'];
+var TABS = ['tai-lieu', 'trac-nghiem', 'flashcard', 'ghep-cap', 'cong-cu'];
 function route() {
   var h = (location.hash || '').replace('#', '');
   if (TABS.indexOf(h) < 0) h = TABS[0];
@@ -439,6 +462,26 @@ function pick(id, side) {
 }
 $('#mReset').addEventListener('click', startMatch);
 
+/* Công cụ cho giáo viên */
+function drawTools() {
+  var box = $('#tools'); box.replaceChildren();
+  var groups = [];
+  D.tools.forEach(function (t) { if (groups.indexOf(t.group) < 0) groups.push(t.group); });
+  groups.forEach(function (g) {
+    box.appendChild(el('h3', 'grp', g));
+    var grid = el('div', 'docs');
+    D.tools.filter(function (t) { return t.group === g; }).forEach(function (t) {
+      var c = el('article', 'doc');
+      c.appendChild(el('h3', null, t.title));
+      c.appendChild(el('p', null, t.desc));
+      var u = el('p', 'tip'); u.appendChild(el('b', null, 'Gợi ý cho môn Văn: ')); u.appendChild(document.createTextNode(t.use)); c.appendChild(u);
+      var b = el('a', 'btn', 'Mở công cụ'); b.href = t.url; b.target = '_blank'; b.rel = 'noopener'; c.appendChild(b);
+      grid.appendChild(c);
+    });
+    box.appendChild(grid);
+  });
+}
+
 /* Khởi tạo lại mọi mục khi đổi lớp */
 function resetAll() {
   filter = 'Tất cả'; $('#search').value = '';
@@ -448,6 +491,7 @@ function resetAll() {
   startMatch();
 }
 drawGrades();
+drawTools();
 resetAll();
 </script>
 
